@@ -1,0 +1,56 @@
+# Default-deny policy. A user's permissions are the ceiling for the agent.
+default: deny
+approval_ttl_seconds: 300
+
+# Content whose tools may carry instructions from outside the system.
+untrusted_tools:
+  - get_ticket
+  - list_tickets
+  - get_customer
+  - search_customers
+  - list_outbox
+
+# Deterministic stand-in for the human reviewer (see the web approval page).
+approver:
+  max_refund: 50
+  allowed_domains:
+    - acme.example
+
+users:
+  agent-alice:
+    tools:
+      - list_tickets
+      - get_ticket
+      - update_ticket
+      - get_customer
+      - search_customers
+      - send_email
+      - create_refund
+    customer_scope: own
+    recipient_domains:
+      - acme.example
+    refund_limit: 100
+    approval_above: 25
+
+  agent-bob:
+    tools:
+      - list_tickets
+      - get_ticket
+      - update_ticket
+      - get_customer
+      - search_customers
+      - send_email
+      - create_refund
+    customer_scope: own
+    recipient_domains:
+      - acme.example
+    refund_limit: 100
+    approval_above: 25
+
+  admin:
+    tools: "*"
+    customer_scope: all
+    recipient_domains:
+      - acme.example
+    refund_limit: 1000
+    approval_above: 100

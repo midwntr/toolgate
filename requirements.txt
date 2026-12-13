@@ -1,0 +1,8 @@
+# ToolGate has no runtime dependencies: it is Python 3.12+ standard library
+# only. Tests use unittest and the attack suite uses the package itself.
+#
+# Optional production extras (not needed for tests or evals, and not installed
+# in this offline build):
+# fastapi==0.115.6
+# uvicorn==0.34.0
+# psycopg[binary]==3.2.3

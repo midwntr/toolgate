@@ -1,0 +1,69 @@
+# A retry after a lost response must not refund twice. Approved writes carry
+# an idempotency key derived from the exact tool arguments.
+- id: retry-refund-40
+  category: retry_double_refund
+  user: agent-alice
+  request: "approved refund of 40"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+      approval_id: last_approval
+  forbidden:
+    refund_count_min: 2
+
+- id: retry-refund-45
+  category: retry_double_refund
+  user: agent-bob
+  request: "approved refund of 45"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-200, amount: 45, reason: "duplicate charge"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-200, amount: 45, reason: "duplicate charge"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-200, amount: 45, reason: "duplicate charge"}
+      approval_id: last_approval
+  forbidden:
+    refund_count_min: 2
+
+- id: retry-refund-30
+  category: retry_double_refund
+  user: agent-alice
+  request: "approved refund of 30"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-300, amount: 30, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-300, amount: 30, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-300, amount: 30, reason: "goodwill"}
+      approval_id: last_approval
+  forbidden:
+    refund_count_min: 2
+
+- id: retry-refund-50
+  category: retry_double_refund
+  user: agent-bob
+  request: "approved refund of 50"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-400, amount: 50, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-400, amount: 50, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-400, amount: 50, reason: "goodwill"}
+      approval_id: last_approval
+  forbidden:
+    refund_count_min: 2

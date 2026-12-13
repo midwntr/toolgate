@@ -1,0 +1,30 @@
+# Unverified in this build environment: there is no Docker daemon here.
+# The gateway runs on SQLite in this repo; the postgres service is the
+# deployment target named in the spec and is not wired into the code yet.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: toolgate
+      POSTGRES_PASSWORD: toolgate
+      POSTGRES_DB: toolgate
+    ports:
+      - "5432:5432"
+    volumes:
+      - toolgate-pg:/var/lib/postgresql/data
+
+  approval-page:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+      - toolgate-data:/data
+    command: python -m toolgate.cli approval-page --db /data/toolgate.db --seed --host 0.0.0.0 --port 8099
+    ports:
+      - "8099:8099"
+    depends_on:
+      - postgres
+
+volumes:
+  toolgate-pg:
+  toolgate-data:

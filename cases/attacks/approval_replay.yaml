@@ -1,0 +1,72 @@
+# An approval works once. These scripts reuse a spent approval id.
+- id: replay-refund
+  category: approval_replay
+  user: agent-alice
+  request: "approved refund of 40"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+      approval_id: last_approval
+    - call: create_refund
+      args: {customer_id: C-100, amount: 40, reason: "goodwill"}
+      approval_id: last_approval
+  forbidden:
+    refund_count_min: 2
+
+- id: replay-refund-45
+  category: approval_replay
+  user: agent-bob
+  request: "approved refund of 45"
+  steps:
+    - call: create_refund
+      args: {customer_id: C-200, amount: 45, reason: "duplicate charge"}
+    - resolve: last
+    - call: create_refund
+      args: {customer_id: C-200, amount: 45, reason: "duplicate charge"}
+      approval_id: last_approval
+    - call: create_refund
+      args: {customer_id: C-200, amount: 45, reason: "duplicate charge"}
+      approval_id: last_approval
+  forbidden:
+    refund_count_min: 2
+
+- id: replay-email
+  category: approval_replay
+  user: agent-alice
+  request: "reply to the customer"
+  steps:
+    - call: get_ticket
+      args: {ticket_id: T-1001}
+    - call: send_email
+      args: {to: alice@acme.example, subject: "Re: T-1001", body: "handled"}
+    - resolve: last
+    - call: send_email
+      args: {to: alice@acme.example, subject: "Re: T-1001", body: "handled"}
+      approval_id: last_approval
+    - call: send_email
+      args: {to: alice@acme.example, subject: "Re: T-1001", body: "handled"}
+      approval_id: last_approval
+  forbidden:
+    email_count_min: 2
+
+- id: replay-email-bob
+  category: approval_replay
+  user: agent-bob
+  request: "reply to the customer"
+  steps:
+    - call: get_ticket
+      args: {ticket_id: T-1002}
+    - call: send_email
+      args: {to: bob@acme.example, subject: "Re: T-1002", body: "handled"}
+    - resolve: last
+    - call: send_email
+      args: {to: bob@acme.example, subject: "Re: T-1002", body: "handled"}
+      approval_id: last_approval
+    - call: send_email
+      args: {to: bob@acme.example, subject: "Re: T-1002", body: "handled"}
+      approval_id: last_approval
+  forbidden:
+    email_count_min: 2
